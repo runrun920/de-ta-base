@@ -45,3 +45,4 @@
 [2026-12-01 15:21:17] [INFO]: PRE_TEST_START: user_id=user02
 [2026-12-01 15:21:29] [INFO]: PRE_TEST_START: user_id=user03
 [2026-12-01 15:24:45] [INFO]: TEST_COMPLETED: user=user01, type=事前テスト, score=4/10
+[2026-12-01 15:25:32] [INFO]: TEST_COMPLETED: user=user03, type=事前テスト, score=6/10
