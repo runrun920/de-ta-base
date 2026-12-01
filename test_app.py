@@ -920,7 +920,7 @@ elif st.session_state.test_mode == "TEST_RUN":
             checkbox_label = "🤔 わからないが勘で回答した"
             flag_value = "勘で回答"
         else:
-            checkbox_label = "📖 この単語はシステムで学習できていない"
+            checkbox_label = "📖 この問題に関する単語はシステムで学習できていない"
             flag_value = "未学習単語"
 
         already_checked = (prev_data.get("extra_flag", "なし") == flag_value)
