@@ -625,7 +625,7 @@ if not st.session_state.logged_in:
     
     col1, _ = st.columns([1.2, 1])
     with col1:
-        input_uid = st.text_input("被験者ID：", placeholder="例: G23937")
+        input_uid = st.text_input("被験者ID：", placeholder="例: user01")
         
         if st.button("ログインして評価テストに進む", type="primary"):
             uid = input_uid.strip()
