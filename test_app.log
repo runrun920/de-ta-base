@@ -31,3 +31,4 @@
 [2026-12-01 13:03:02] [INFO]: POST_TEST_START: user_id=G
 [2026-12-01 13:03:19] [INFO]: TEST_COMPLETED: user=G, type=事後テスト, score=3/10
 [2026-12-01 14:14:01] [INFO]: TEST_USER_LOGIN: user_id=test01
+[2026-12-01 14:14:17] [INFO]: TEST_USER_LOGIN: user_id=test01_1
