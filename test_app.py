@@ -193,9 +193,16 @@ def init_and_setup_db():
         selected_choice TEXT,
         correct_ans TEXT,
         is_correct INTEGER,
+        extra_flag TEXT,
         answered_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )
     """)
+
+    # 既存テーブルに extra_flag 列がない場合のマイグレーション対応
+    try:
+        cur.execute("ALTER TABLE test_logs ADD COLUMN extra_flag TEXT")
+    except sqlite3.OperationalError:
+        pass
 
     cur.execute("""
     CREATE TABLE IF NOT EXISTS test_results (
@@ -212,9 +219,7 @@ def init_and_setup_db():
 
     # 全7分野・計70問の問題プール
     all_questions_data = [
-        # =================================================
         # 1. コンピュータ構成要素（12問）
-        # =================================================
         ("BLE", "コンピュータ構成要素",
          "IoTで用いられる無線通信技術であり、近距離のIT機器同士が通信する無線PAN(Personal Area Network)と呼ばれるネットワークに利用されるものはどれか。",
          "BLE(Bluetooth Low Energy)", "LTE(Long Term Evolution)", "PLC(Power Line Communication)", "PPP(Point-to-Point Protocol)", "ア"),
@@ -270,9 +275,7 @@ def init_and_setup_db():
          "ハブを介してツリー状に機器を接続できるシリアルインタフェースである。",
          "プリンターなどに赤外線を使ってデータを転送するシリアルインタフェースである。", "ウ"),
 
-        # =================================================
         # 2. ソフトウェア（11問）
-        # =================================================
         ("API", "ソフトウェア",
          "OSにおけるAPI(Application Program Interface)の説明として、適切なものはどれか。",
          "アプリケーションがハードウェアを直接操作して、各種機能を実現するための仕組みである。",
@@ -325,9 +328,7 @@ def init_and_setup_db():
          "OSI基本参照モデルの第3層に位置し、通信の経路選択機能や中継機能を果たす層はどれか。",
          "セション層", "データリンク層", "トランスポート層", "ネットワーク層", "エ"),
 
-        # =================================================
         # 3. データベース（8問）
-        # =================================================
         ("ACID特性", "データベース",
          "トランザクションが、データベースに対する更新処理を完全に行うか、全く処理しなかったかのように取り消すか、のどちらかの結果になることを保証する特性はどれか。",
          "一貫性(consistency)", "原子性(atomicity)", "耐久性(durability)", "独立性(isolation)", "イ"),
@@ -368,9 +369,7 @@ def init_and_setup_db():
          "システム資源の使用率が高くなれば、それに伴って応答時間も改善されるのが一般的である。",
          "単位時間内に処理できるトランザクションやジョブの件数は、システムの性能を評価する際に重要である。", "エ"),
 
-        # =================================================
         # 4. ネットワーク（8問）
-        # =================================================
         ("ARP", "ネットワーク",
          "TCP/IPネットワークにおけるARPの説明として、適切なものはどれか。",
          "IPアドレスからMACアドレスを得るプロトコルである。",
@@ -411,9 +410,7 @@ def init_and_setup_db():
          "OSI基本参照モデルにおいて、エンドシステム間のデータ伝送の中継と経路制御の機能をもつ層はどれか。",
          "セッション層", "トランスポート層", "データリンク層", "ネットワーク層", "エ"),
 
-        # =================================================
         # 5. セキュリティ（8問）
-        # =================================================
         ("AES", "セキュリティ",
          "公開鍵暗号方式の暗号アルゴリズムはどれか。",
          "AES", "KCipher-2", "RSA", "SHA-256", "ウ"),
@@ -457,9 +454,7 @@ def init_and_setup_db():
          "利用者やサーバの公開鍵を証明するデジタル証明書を発行する。",
          "利用者やサーバの秘密鍵を証明するデジタル証明書を発行する。", "ウ"),
 
-        # =================================================
         # 6. システム開発技術（14問）
-        # =================================================
         ("DFD", "システム開発技術",
          "構造化分析におけるDFDに関する記述として、適切なものはどれか。",
          "システムの取り得る状態を円で表し、ある状態から次の状態への遷移を矢印で表す図である。",
@@ -533,9 +528,7 @@ def init_and_setup_db():
          "業務プロセスのモデリング表記法として用いられ、複数のモデル図法を体系化したものはどれか。",
          "DFD", "E-R図", "UML", "状態遷移図", "ウ"),
 
-        # =================================================
         # 7. 企業活動（9問）
-        # =================================================
         ("BCM", "企業活動",
          "システム障害を想定した事業継続計画(BCP)を策定する場合、ビジネスインパクト分析での実施事項はどれか。",
          "BCPの有効性を検証するためのテストを実施する。",
@@ -697,7 +690,6 @@ def generate_test_questions(test_type, user_id):
     used_q_ids = set()
     used_terms = set()
 
-    # 事後テストの場合、事前テストで出題済みの問題ID・用語を取得
     if test_type == "事後テスト":
         cur.execute("""
         SELECT DISTINCT question_id, term_name FROM test_logs
@@ -720,14 +712,10 @@ def generate_test_questions(test_type, user_id):
         """, (sub_cat,))
         candidates = cur.fetchall()
 
-        # 事前テストで出題済みの問題IDを完全に除外
         valid_candidates = [q for q in candidates if q[0] not in used_q_ids]
-
-        # 念のため候補が不足した場合のフォールバック
         if len(valid_candidates) < quota:
             valid_candidates = candidates
 
-        # 可能な限り同じキーワード（用語）の重複も避けてランダム選出
         picked = []
         used_in_this_cat = set(used_terms)
         shuffled = valid_candidates.copy()
@@ -738,7 +726,6 @@ def generate_test_questions(test_type, user_id):
                 picked.append(q)
                 used_in_this_cat.add(q[1])
 
-        # 同一キーワード問題しか残っていない場合は、問題IDが重複しない残りから補充
         if len(picked) < quota:
             picked_ids = {p[0] for p in picked}
             for q in shuffled:
@@ -749,8 +736,6 @@ def generate_test_questions(test_type, user_id):
         selected_questions.extend(picked)
 
     conn.close()
-
-    # 出題順を被験者ごとにランダムにシャッフル
     random.shuffle(selected_questions)
     return selected_questions
 
@@ -769,15 +754,16 @@ def save_and_submit_test(test_type, total):
         q_id, q_term, q_sub_cat, q_text, c_a, c_b, c_c, c_d, c_ans = q
         a_data = st.session_state.test_user_answers.get(i, {})
         selected_choice = a_data.get("selected_choice", "未解答")
+        extra_flag = a_data.get("extra_flag", "なし")
         
         is_corr = 1 if selected_choice == c_ans.strip() else 0
         if is_corr:
             correct_count += 1
             
         cur.execute("""
-        INSERT INTO test_logs (user_id, test_type, question_id, term_name, sub_category, selected_choice, correct_ans, is_correct)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """, (st.session_state.user_id, test_type, q_id, q_term, q_sub_cat, selected_choice, c_ans, is_corr))
+        INSERT INTO test_logs (user_id, test_type, question_id, term_name, sub_category, selected_choice, correct_ans, is_correct, extra_flag)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (st.session_state.user_id, test_type, q_id, q_term, q_sub_cat, selected_choice, c_ans, is_corr, extra_flag))
 
         detail_csv_rows.append([
             now_str,
@@ -788,7 +774,8 @@ def save_and_submit_test(test_type, total):
             q_term,
             selected_choice,
             c_ans.strip(),
-            "○" if is_corr else "×"
+            "○" if is_corr else "×",
+            extra_flag
         ])
     
     acc_rate = (correct_count / total) * 100
@@ -801,11 +788,11 @@ def save_and_submit_test(test_type, total):
     conn.commit()
     conn.close()
 
-    # GitHubへ詳細解答履歴とテスト結果をCSV保存
+    # GitHubへ詳細解答履歴（自己申告フラグ列付き）とテスト結果をCSV保存
     append_csv_to_github(
         "test_logs.csv",
         detail_csv_rows,
-        ["解答日時", "学籍番号_ID", "アカウント名", "テスト種別", "分野", "対象用語", "選択解答", "正解", "正誤"]
+        ["解答日時", "学籍番号_ID", "アカウント名", "テスト種別", "分野", "対象用語", "選択解答", "正解", "正誤", "自己申告フラグ"]
     )
     append_csv_to_github(
         "test_results.csv",
@@ -920,12 +907,27 @@ elif st.session_state.test_mode == "TEST_RUN":
         st.markdown(f"### Q{idx + 1}. {q_text}")
 
         choices = [f"ア: {c_a}", f"イ: {c_b}", f"ウ: {c_c}", f"エ: {c_d}"]
-        already_selected = st.session_state.test_user_answers.get(idx, {}).get("selected_choice", None)
+        prev_data = st.session_state.test_user_answers.get(idx, {})
+        already_selected = prev_data.get("selected_choice", None)
         default_index = [c[0] for c in choices].index(already_selected) if already_selected else 0
 
         user_choice = st.radio("選択肢：", choices, index=default_index, key=f"test_radio_{idx}")
         selected_char = user_choice[0]
 
+        st.markdown("---")
+        # テスト種別に応じた自己申告チェックボックス
+        if test_type == "事前テスト":
+            checkbox_label = "🤔 わからないが勘で回答した"
+            flag_value = "勘で回答"
+        else:
+            checkbox_label = "📖 この単語はシステムで学習できていない"
+            flag_value = "未学習単語"
+
+        already_checked = (prev_data.get("extra_flag", "なし") == flag_value)
+        is_checked = st.checkbox(checkbox_label, value=already_checked, key=f"test_flag_{test_type}_{idx}")
+        current_flag = flag_value if is_checked else "なし"
+
+        st.markdown("")
         col_prev, col_next = st.columns([1, 1])
         
         with col_prev:
@@ -933,7 +935,8 @@ elif st.session_state.test_mode == "TEST_RUN":
                 if st.button("⬅️ 前の問題へ"):
                     st.session_state.test_user_answers[idx] = {
                         "q_id": q_id, "term": q_term, "sub_cat": q_sub_cat,
-                        "selected_choice": selected_char, "correct_ans": c_ans
+                        "selected_choice": selected_char, "correct_ans": c_ans,
+                        "extra_flag": current_flag
                     }
                     st.session_state.test_index -= 1
                     st.rerun()
@@ -943,7 +946,8 @@ elif st.session_state.test_mode == "TEST_RUN":
             if st.button(btn_label, type="primary"):
                 st.session_state.test_user_answers[idx] = {
                     "q_id": q_id, "term": q_term, "sub_cat": q_sub_cat,
-                    "selected_choice": selected_char, "correct_ans": c_ans
+                    "selected_choice": selected_char, "correct_ans": c_ans,
+                    "extra_flag": current_flag
                 }
                 
                 if (idx + 1) < total:
