@@ -600,7 +600,7 @@ if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
     st.session_state.user_id = ""
     st.session_state.user_name = ""
-    st.session_state.major_type = "文系・初学者"
+    st.session_state.major_type = "-"
 
 if "test_mode" not in st.session_state:
     st.session_state.test_mode = "HOME"
@@ -617,7 +617,7 @@ if "start_time" not in st.session_state:
     st.session_state.start_time = None
 
 # ---------------------------------------------------------
-# 4. ログイン画面
+# 4. ログイン画面（被験者IDのみ）
 # ---------------------------------------------------------
 if not st.session_state.logged_in:
     st.markdown('<h1 translate="no">📝 基本情報技術者試験 効果検証システム</h1>', unsafe_allow_html=True)
@@ -625,12 +625,11 @@ if not st.session_state.logged_in:
     
     col1, _ = st.columns([1.2, 1])
     with col1:
-        input_uid = st.text_input("学籍番号 または 被験者ID：", placeholder="例: G23937")
-        input_name = st.text_input("お名前：", placeholder="例: 奥田 さえ")
-        input_major = st.radio("専攻・バックグラウンドを選択：", ["文系・初学者", "情報科学科・理系"], horizontal=True)
+        input_uid = st.text_input("被験者ID：", placeholder="例: G23937")
         
         if st.button("ログインして評価テストに進む", type="primary"):
-            if input_uid.strip() and input_name.strip():
+            uid = input_uid.strip()
+            if uid:
                 conn = get_db()
                 cur = conn.cursor()
                 cur.execute("""
@@ -643,37 +642,37 @@ if not st.session_state.logged_in:
                 cur.execute("""
                 INSERT INTO users (user_id, user_name, last_login) VALUES (?, ?, CURRENT_TIMESTAMP)
                 ON CONFLICT(user_id) DO UPDATE SET last_login=CURRENT_TIMESTAMP, user_name=?
-                """, (input_uid.strip(), input_name.strip(), input_name.strip()))
+                """, (uid, uid, uid))
                 conn.commit()
                 conn.close()
                 
                 st.session_state.logged_in = True
-                st.session_state.user_id = input_uid.strip()
-                st.session_state.user_name = input_name.strip()
-                st.session_state.major_type = input_major
+                st.session_state.user_id = uid
+                st.session_state.user_name = uid
+                st.session_state.major_type = "-"
                 
-                logger.info(f"TEST_USER_LOGIN: user_id={input_uid.strip()}, name={input_name.strip()}, major={input_major}")
+                logger.info(f"TEST_USER_LOGIN: user_id={uid}")
                 st.rerun()
             else:
-                st.error("学籍番号とお名前を入力してください。")
+                st.error("被験者IDを入力してください。")
     st.stop()
 
 # ---------------------------------------------------------
-# 5. サイドバー（常時表示）
+# 5. サイドバー（常時表示・点数は非表示）
 # ---------------------------------------------------------
 with st.sidebar:
-    st.markdown(f'<div translate="no">👤 被験者: <b>{st.session_state.user_name}</b> さん<br><small>ID: {st.session_state.user_id} ｜ {st.session_state.major_type}</small></div>', unsafe_allow_html=True)
+    st.markdown(f'<div translate="no">👤 被験者ID: <b>{st.session_state.user_id}</b></div>', unsafe_allow_html=True)
     st.markdown("---")
     
     conn = get_db()
     cur = conn.cursor()
-    cur.execute("SELECT test_type, score, total_questions FROM test_results WHERE user_id = ?", (st.session_state.user_id,))
-    completed_tests = {row[0]: (row[1], row[2]) for row in cur.fetchall()}
+    cur.execute("SELECT test_type FROM test_results WHERE user_id = ?", (st.session_state.user_id,))
+    completed_tests = {row[0] for row in cur.fetchall()}
     conn.close()
 
     st.subheader("📊 受験ステータス")
-    pre_status = f"✅ 完了 ({completed_tests['事前テスト'][0]}/{completed_tests['事前テスト'][1]})" if "事前テスト" in completed_tests else "❌ 未受験"
-    post_status = f"✅ 完了 ({completed_tests['事後テスト'][0]}/{completed_tests['事後テスト'][1]})" if "事後テスト" in completed_tests else "❌ 未受験"
+    pre_status = "✅ 完了" if "事前テスト" in completed_tests else "❌ 未受験"
+    post_status = "✅ 完了" if "事後テスト" in completed_tests else "❌ 未受験"
     
     st.write(f"・事前テスト: {pre_status}")
     st.write(f"・事後テスト: {post_status}")
@@ -864,11 +863,7 @@ if st.session_state.test_mode == "HOME":
         st.subheader("1. 事前テスト")
         st.write("学習システムを利用する前に受験してください。")
         if "事前テスト" in completed_tests:
-            st.success(f"受講済み（スコア: {completed_tests['事前テスト'][0]} / {completed_tests['事前テスト'][1]}）")
-            if st.button("事前テスト結果を再確認する"):
-                st.session_state.current_test_type = "事前テスト"
-                st.session_state.test_mode = "RESULT_VIEW"
-                st.rerun()
+            st.success("✅ 受講済み")
         else:
             if st.button("🚀 事前テストを開始する", type="primary", use_container_width=True):
                 st.session_state.test_questions = generate_test_questions("事前テスト", st.session_state.user_id)
@@ -884,11 +879,7 @@ if st.session_state.test_mode == "HOME":
         st.subheader("2. 事後テスト")
         st.write("学習システムでの学習を終えた後に受験してください。")
         if "事後テスト" in completed_tests:
-            st.success(f"受講済み（スコア: {completed_tests['事後テスト'][0]} / {completed_tests['事後テスト'][1]}）")
-            if st.button("事後テスト結果を再確認する"):
-                st.session_state.current_test_type = "事後テスト"
-                st.session_state.test_mode = "RESULT_VIEW"
-                st.rerun()
+            st.success("✅ 受講済み")
         else:
             can_start = "事前テスト" in completed_tests
             if st.button("🚀 事後テストを開始する", type="primary", use_container_width=True, disabled=not can_start):
@@ -964,30 +955,9 @@ elif st.session_state.test_mode == "TEST_RUN":
 
 elif st.session_state.test_mode == "RESULT_VIEW":
     test_type = st.session_state.current_test_type
-    st.title(f"🏆 {test_type} 結果")
-
-    conn = get_db()
-    cur = conn.cursor()
-    cur.execute("SELECT score, total_questions, accuracy_rate FROM test_results WHERE user_id = ? AND test_type = ?", (st.session_state.user_id, test_type))
-    res = cur.fetchone()
-    
-    if res:
-        score, total, rate = res
-        st.metric("正解数 / 出題数", f"{score} / {total} 問", f"正答率 {rate:.1f}%")
-        
-        st.markdown("---")
-        st.subheader("📋 出題分野別の正誤分析")
-        
-        df_logs = pd.read_sql("""
-        SELECT sub_category AS 分野, term_name AS 対象用語, selected_choice AS あなたの回答, correct_ans AS 正解,
-               CASE WHEN is_correct = 1 THEN '✅ 正解' ELSE '❌ 不正解' END AS 判定
-        FROM test_logs
-        WHERE user_id = ? AND test_type = ?
-        """, conn, params=(st.session_state.user_id, test_type))
-        
-        st.dataframe(df_logs, use_container_width=True)
-
-    conn.close()
+    st.title(f"✅ {test_type} 提出完了")
+    st.success(f"{test_type}の解答を送信しました。ご協力ありがとうございました。")
+    st.info("※ テストの採点結果や正誤は、実験の公平性を保つため非表示となっています。")
 
     if st.button("🏠 ホームへ戻る", type="primary"):
         st.session_state.test_mode = "HOME"
