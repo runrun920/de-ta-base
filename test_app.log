@@ -47,3 +47,4 @@
 [2026-12-01 15:24:45] [INFO]: TEST_COMPLETED: user=user01, type=事前テスト, score=4/10
 [2026-12-01 15:25:32] [INFO]: TEST_COMPLETED: user=user03, type=事前テスト, score=6/10
 [2026-12-01 15:25:38] [INFO]: TEST_COMPLETED: user=user02, type=事前テスト, score=3/10
+[2026-12-01 16:01:59] [INFO]: POST_TEST_START: user_id=user03
