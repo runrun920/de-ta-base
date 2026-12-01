@@ -67,3 +67,4 @@
 [2026-12-01 20:18:46] [INFO]: TEST_COMPLETED: user=A, type=事後テスト, score=2/10
 [2026-12-01 20:21:48] [INFO]: TEST_USER_LOGIN: user_id=B
 [2026-12-01 20:21:52] [INFO]: PRE_TEST_START: user_id=B
+[2026-12-01 20:22:37] [INFO]: TEST_COMPLETED: user=B, type=事前テスト, score=1/10
