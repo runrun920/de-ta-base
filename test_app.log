@@ -78,3 +78,4 @@
 [2026-12-01 23:09:21] [INFO]: POST_TEST_START: user_id=test01-1
 [2026-12-02 10:01:54] [INFO]: TEST_USER_LOGIN: user_id=user04
 [2026-12-02 10:02:02] [INFO]: PRE_TEST_START: user_id=user04
+[2026-12-02 10:04:29] [INFO]: TEST_COMPLETED: user=user04, type=事前テスト, score=4/10
