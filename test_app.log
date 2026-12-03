@@ -120,3 +120,4 @@
 [2026-12-03 15:21:44] [INFO]: PRE_TEST_START: user_id=さえ
 [2026-12-03 15:24:13] [INFO]: TEST_COMPLETED: user=えしる, type=事前テスト, score=5/10
 [2026-12-03 15:24:21] [INFO]: TEST_COMPLETED: user=さえ, type=事前テスト, score=6/10
+[2026-12-03 15:25:21] [INFO]: TEST_COMPLETED: user=あおい, type=事前テスト, score=2/10
