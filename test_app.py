@@ -917,11 +917,11 @@ elif st.session_state.test_mode == "TEST_RUN":
         st.markdown("---")
         # テスト種別に応じた自己申告チェックボックス
         if test_type == "事前テスト":
-            checkbox_label = "🤔 わからないが勘で回答した"
+            checkbox_label = "🤔 分からないが回答した"
             flag_value = "勘で回答"
         else:
-            checkbox_label = "📖 この問題に関する単語はシステムで学習できていない"
-            flag_value = "未学習単語"
+            checkbox_label = "🤔 分からないが回答した"
+            flag_value = "勘で回答"
 
         already_checked = (prev_data.get("extra_flag", "なし") == flag_value)
         is_checked = st.checkbox(checkbox_label, value=already_checked, key=f"test_flag_{test_type}_{idx}")
