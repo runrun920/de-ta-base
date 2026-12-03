@@ -125,3 +125,4 @@
 [2026-12-03 16:01:12] [INFO]: TEST_COMPLETED: user=さえ, type=事後テスト, score=0/10
 [2026-12-03 16:01:18] [INFO]: TEST_USER_LOGIN: user_id=さえ
 [2026-12-03 16:01:42] [INFO]: TEST_USER_LOGIN: user_id=さえ2
+[2026-12-03 16:01:45] [INFO]: PRE_TEST_START: user_id=さえ2
