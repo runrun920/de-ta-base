@@ -130,3 +130,4 @@
 [2026-12-03 16:01:58] [INFO]: POST_TEST_START: user_id=あおい
 [2026-12-03 16:01:59] [INFO]: POST_TEST_START: user_id=さえ2
 [2026-12-03 16:03:34] [INFO]: TEST_COMPLETED: user=さえ2, type=事後テスト, score=2/10
+[2026-12-03 16:05:16] [INFO]: TEST_COMPLETED: user=あおい, type=事後テスト, score=0/10
