@@ -809,10 +809,10 @@ elif st.session_state.test_mode == "TEST_RUN":
 
         st.markdown("---")
         if test_type == "事前テスト":
-            checkbox_label = "🤔 わからないが回答した"
+            checkbox_label = "🤔 わからないが解答した"
             flag_value = "勘で回答"
         else:
-            checkbox_label = "🤔 わからないが回答した"
+            checkbox_label = "🤔 わからないが解答した"
             flag_value = "勘で回答"
 
         already_checked = (prev_data.get("extra_flag", "なし") == flag_value)
