@@ -59,7 +59,8 @@ st.markdown("""
     .overview-title { font-size: 1.05rem; font-weight: 700; color: #1E293B; margin-bottom: 0.4rem; }
     .overview-text { font-size: 0.98rem; line-height: 1.6; color: #334155; }
     .content-box { background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 1.2rem; line-height: 1.8; }
-    div[data-testid="stRadio"] > div[role="radiogroup"] > label { margin-bottom: 12px !important; padding: 6px 10px; border-radius: 6px; line-height: 1.6; }
+    section[data-testid="stMain"] div[data-testid="stRadio"] div[role="radiogroup"] { gap: 22px !important; }
+    section[data-testid="stMain"] div[data-testid="stRadio"] div[role="radiogroup"] > label { margin-bottom: 0 !important; padding: 10px 14px !important; border: 1px solid #E2E8F0 !important; border-radius: 8px !important; background-color: #F8FAFC !important; line-height: 1.7 !important; }
     [data-testid="stSidebarContent"] { padding-top: 1.2rem !important; }
     [data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 0.45rem !important; }
     [data-testid="stSidebar"] hr { margin: 4px 0 16px 0 !important; }
