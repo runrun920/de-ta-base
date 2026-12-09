@@ -240,3 +240,4 @@
 [2026-12-09 18:27:24] [INFO]: PRE_TEST_START: user_id=Tera05
 [2026-12-09 18:31:22] [INFO]: TEST_COMPLETED: user=Tera05, type=事前テスト, score=1/10
 [2026-12-09 18:31:33] [INFO]: POST_TEST_START: user_id=Tera05
+[2026-12-09 18:38:12] [INFO]: TEST_COMPLETED: user=Tera05, type=事後テスト, score=4/10
