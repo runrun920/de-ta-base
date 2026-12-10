@@ -273,3 +273,4 @@
 [2026-12-10 15:19:32] [INFO]: TEST_COMPLETED: user=user21, type=事前テスト, score=3/10
 [2026-12-10 15:19:36] [INFO]: TEST_COMPLETED: user=user21, type=事前テスト, score=3/10
 [2026-12-10 16:01:02] [INFO]: TEST_USER_LOGIN: user_id=user21
+[2026-12-10 16:01:04] [INFO]: TEST_USER_LOGIN: user_id=user18
