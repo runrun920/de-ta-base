@@ -562,27 +562,31 @@ with st.sidebar:
 # ---------------------------------------------------------
 def generate_test_questions(test_type, user_id):
     """
-    分野ごとの問題数を固定し、被験者ごとにランダムに10問を抽出する。
-    事後テストの場合は、事前テストで出題された問題を完全に除外し、
-    単語の重複も可能な限り回避する。
+    被験者ごとに分野別の問題数を固定してランダムに10問を抽出する。
+    事後テストの場合は、その被験者の事前テストと全く同じ問題（同じ順番）を出題する。
     """
     conn = get_db()
     cur = conn.cursor()
 
-    used_q_ids = set()
-    used_terms = set()
-
+    # 事後テストの場合、事前テストで出題された問題を同じ順番で取得する
     if test_type == "事後テスト":
         cur.execute("""
-        SELECT DISTINCT question_id, term_name FROM test_logs
-        WHERE user_id = ? AND test_type = '事前テスト'
+        SELECT q.id, q.term_name, q.sub_category, q.question_text,
+               q.choice_a, q.choice_b, q.choice_c, q.choice_d, q.correct_ans
+        FROM test_logs l
+        JOIN questions q ON l.question_id = q.id
+        WHERE l.user_id = ? AND l.test_type = '事前テスト'
+        ORDER BY l.id ASC
         """, (user_id,))
-        for row in cur.fetchall():
-            if row[0] is not None:
-                used_q_ids.add(row[0])
-            if row[1] is not None:
-                used_terms.add(row[1])
+        pre_questions = cur.fetchall()
 
+        # 万が一同一ユーザーで事前テストが複数回記録されていた場合は最新の10問（1回分）を取得
+        total_quota = sum(quota for _, quota in CATEGORY_QUOTAS)
+        if len(pre_questions) >= total_quota:
+            conn.close()
+            return pre_questions[-total_quota:]
+
+    # 事前テスト（または事後テストで事前履歴が見つからない場合）はランダム生成
     selected_questions = []
 
     for sub_cat, quota in CATEGORY_QUOTAS:
@@ -594,33 +598,20 @@ def generate_test_questions(test_type, user_id):
         """, (sub_cat,))
         candidates = cur.fetchall()
 
-        # 1. 事前テストで出題済みの問題IDを完全に除外
-        valid_candidates = [q for q in candidates if q[0] not in used_q_ids]
-        if len(valid_candidates) < quota:
-            valid_candidates = candidates
-
         picked = []
         picked_ids = set()
         picked_terms_this_test = set()
-        shuffled = valid_candidates.copy()
+        shuffled = candidates.copy()
         random.shuffle(shuffled)
 
-        # 2. まずは「事前テストと単語が被らない」かつ「今回のテスト内でも単語が被らない」問題を優先選出
+        # 1. 今回のテスト内で単語が被らないように優先選出
         for q in shuffled:
-            if len(picked) < quota and q[1] not in used_terms and q[1] not in picked_terms_this_test:
+            if len(picked) < quota and q[1] not in picked_terms_this_test:
                 picked.append(q)
                 picked_ids.add(q[0])
                 picked_terms_this_test.add(q[1])
 
-        # 3. まだ枠が埋まらない場合は「今回のテスト内で単語が被らない」別問題から補充
-        if len(picked) < quota:
-            for q in shuffled:
-                if len(picked) < quota and q[0] not in picked_ids and q[1] not in picked_terms_this_test:
-                    picked.append(q)
-                    picked_ids.add(q[0])
-                    picked_terms_this_test.add(q[1])
-
-        # 4. それでも枠が埋まらない場合は、問題IDが重複しない残りから補充
+        # 2. 枠が埋まらない場合は問題IDが重複しない残りから補充
         if len(picked) < quota:
             for q in shuffled:
                 if len(picked) < quota and q[0] not in picked_ids:
