@@ -344,3 +344,4 @@
 [2026-12-17 15:10:11] [INFO]: TEST_COMPLETED: user=exp2_A2, type=事前テスト, score=5/10
 [2026-12-17 15:10:45] [INFO]: TEST_COMPLETED: user=exp2_C2, type=事前テスト, score=2/10
 [2026-12-17 15:10:47] [INFO]: TEST_COMPLETED: user=exp2_C1, type=事前テスト, score=3/10
+[2026-12-17 15:11:06] [INFO]: TEST_COMPLETED: user=exp2_B2, type=事前テスト, score=3/10
