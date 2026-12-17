@@ -336,3 +336,4 @@
 [2026-12-17 15:08:03] [INFO]: PRE_TEST_START: user_id=exp2_B2
 [2026-12-17 15:08:04] [INFO]: PRE_TEST_START: user_id=exp2_B3
 [2026-12-17 15:08:06] [INFO]: PRE_TEST_START: user_id=exp2_A3
+[2026-12-17 15:08:21] [INFO]: TEST_COMPLETED: user=exp2_A1, type=事前テスト, score=3/10
